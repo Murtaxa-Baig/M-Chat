@@ -21,12 +21,16 @@ import storage from '../../utils/hooks/MmkvHook';
 import { launchImageLibrary } from 'react-native-image-picker';
 import Header from '../../components/Ui/Header';
 import CommanModal from '../../components/modal/CommanModal';
+import Toast from 'react-native-toast-message';
+import axios from 'axios';
+import { BASE_URL } from '../../../config';
 
 export default function ProfileScreen({ navigation }) {
   const [userData, setUserData] = useMMKVStorage('userData', storage);
   const [name, setName] = useState(userData?.fullName || '');
   const [profileImage, setProfileImage] = useState(null);
   const [isSaveModal, setIsSaveModal] = useState(false);
+  const [loading, setLoading] = useState(false);
   const pickImage = () => {
     const options = {
       mediaType: 'photo',
@@ -72,6 +76,47 @@ export default function ProfileScreen({ navigation }) {
     return `${day} ${month} ${year}`;
   };
 
+  const handleSave = async () => {
+    if (userData?.fullName === name) {
+      setIsSaveModal(false);
+      Toast.show({
+        type: 'info',
+        text1: 'No Changes Detected',
+      });
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const requestBoday = {
+        id: userData?.id,
+        fullName: name,
+      };
+      const response = await axios.patch(
+        `${BASE_URL}/profile/update-profile`,
+        requestBoday,
+      );
+
+      if (response.data.sucess) {
+        setUserData({ ...userData, fullName: name });
+        Toast.show({
+          type: 'success',
+          text1: `${response.data.message}`,
+        });
+      }
+    } catch (error) {
+      console.log('Error updating profile:', error?.message);
+      Toast.show({
+        type: 'error',
+        text1: 'Update Failed',
+        text2: error?.message,
+      });
+    } finally {
+      setIsSaveModal(false);
+      setLoading(false);
+    }
+  };
+
   return (
     <View style={styles.mainContainer}>
       <Header title="Profile" navigation={navigation} profileIcon={true} />
@@ -86,11 +131,11 @@ export default function ProfileScreen({ navigation }) {
               : require('../../assets/images/profile.jpg')
           }
         />
-        <TouchableOpacity
+        {/* <TouchableOpacity
           style={{ position: 'absolute', bottom: 0, right: 0, zIndex: 1 }}
         >
           <SvgXml xml={Xmls.editProfileIcon} onPress={pickImage} />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
       <Text style={styles.label}>Name:</Text>
       <TextInput
@@ -130,10 +175,11 @@ export default function ProfileScreen({ navigation }) {
             setIsSaveModal(false);
           }}
           title="Save Changes"
-          onConfirm={() => setIsSaveModal(false)}
+          onConfirm={() => handleSave()}
           description="Are you sure you want to save the changes?"
           cancelTitle="Cancel"
           btnText="Save"
+          loading={loading}
         />
       )}
     </View>
@@ -192,6 +238,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: verticalScale(16),
+    height: verticalScale(56),
     borderRadius: moderateScale(12),
     backgroundColor: theme.lightColor.primary,
     marginBottom: verticalScale(16),

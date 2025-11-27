@@ -6,7 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   horizontalScale,
   moderateScale,
@@ -19,10 +19,39 @@ import { SvgXml } from 'react-native-svg';
 import ChatCard from '../../components/Ui/ChatCard';
 import { useMMKVStorage } from 'react-native-mmkv-storage';
 import storage from '../../utils/hooks/MmkvHook';
+import axios from 'axios';
+import { BASE_URL } from '../../../config';
 
 export default function Home({ navigation }) {
   const [userData, setUserData] = useMMKVStorage('userData', storage);
+  const [freindRequest, setFriendRequest] = useMMKVStorage(
+    'freindRequest',
+    storage,
+  );
   const [searchUser, setSearchUser] = useState('');
+  // console.log(userData);
+
+  const getRequest = async () => {
+    try {
+      const response = await axios.get(
+        `${BASE_URL}/request/get-received-requests`,
+        {
+          id: userData?.id,
+        },
+      );
+      if (response.data.success) {
+        console.log('stsancjakbschjbsachjbdsc', response.data.success);
+
+        setFriendRequest(response.data.requests);
+      }
+    } catch (error) {
+      setFriendRequest([]);
+      console.log('Error fetching friend requests:', error);
+    }
+  };
+  useEffect(() => {
+    // getRequest();
+  }, []);
 
   return (
     <View style={styles.mainContainer}>
@@ -41,7 +70,7 @@ export default function Home({ navigation }) {
       <TextInput
         value={searchUser}
         onChangeText={setSearchUser}
-        placeholder="Search by username"
+        placeholder="Search"
         placeholderTextColor={theme.lightColor.primary}
         returnKeyType="done"
         style={styles.textInput}

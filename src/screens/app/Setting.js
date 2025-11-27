@@ -29,7 +29,7 @@ export default function Setting({ navigation }) {
         onPress={() => navigation.navigate('ProfileScreen')}
       >
         <SvgXml xml={Xmls.profileIcon} />
-        <Text style={styles.btnTxt}>Profile</Text>
+        <Text style={styles.btnTxt}>Edit Profile</Text>
       </TouchableOpacity>
 
       <View style={styles.separator} />

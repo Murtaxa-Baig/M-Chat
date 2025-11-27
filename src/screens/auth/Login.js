@@ -29,6 +29,7 @@ import { getNavigationBarHeight } from 'react-native-android-navbar-height';
 import { isValidEmail, isValidPassword } from '../../utils/validation';
 import axios from 'axios';
 import { BASE_URL } from '../../../config';
+import Toast from 'react-native-toast-message';
 
 export default function Login({ navigation }) {
   const [userData, setUserData] = useMMKVStorage('userData', storage);
@@ -78,7 +79,7 @@ export default function Login({ navigation }) {
     } catch (error) {
       Toast.show({
         type: 'error',
-        text1: 'Login Error',
+        text1: 'Login Failed',
         text2: error?.message,
       });
       console.error('Login error:', error?.message);
@@ -191,6 +192,7 @@ const styles = StyleSheet.create({
     width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
+    height: verticalScale(56),
     paddingVertical: verticalScale(16),
     borderRadius: moderateScale(12),
     backgroundColor: theme.lightColor.primary,

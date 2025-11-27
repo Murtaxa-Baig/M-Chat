@@ -19,11 +19,24 @@ import Toast from 'react-native-toast-message';
 
 export default function AccountSetting({ navigation }) {
   const [userData, setUserData] = useMMKVStorage('userData', storage);
+  const [freindRequest, setFriendRequest] = useMMKVStorage(
+    'freindRequest',
+    storage,
+  );
   const [isDeleteModal, setIsDeleteModal] = useState(false);
   const [isLogout, setIsLogout] = useState(false);
   const [loading, setLoading] = useState(false);
 
   console.log('user data id is here', userData?.id);
+
+  const handleLogout = () => {
+    setLoading(true);
+    setTimeout(() => {
+      setIsLogout(false);
+      storage.removeItems(['userData', 'freindRequest']);
+      setLoading(false);
+    }, 1500);
+  };
 
   const handleDeleteAccount = async () => {
     setLoading(true);
@@ -91,10 +104,11 @@ export default function AccountSetting({ navigation }) {
             setIsLogout(false);
           }}
           title="Log Out"
-          onConfirm={() => setIsLogout(false)}
+          onConfirm={() => handleLogout()}
           description="Are you sure you want to logout"
           cancelTitle="Cancel"
           btnText="Log Out"
+          loading={loading}
         />
       )}
     </View>
