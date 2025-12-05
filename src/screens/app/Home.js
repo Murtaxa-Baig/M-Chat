@@ -34,14 +34,9 @@ export default function Home({ navigation }) {
   const getRequest = async () => {
     try {
       const response = await axios.get(
-        `${BASE_URL}/request/get-received-requests`,
-        {
-          id: userData?.id,
-        },
+        `${BASE_URL}/request/get-received-requests/${userData?.id}`,
       );
       if (response.data.success) {
-        console.log('stsancjakbschjbsachjbdsc', response.data.success);
-
         setFriendRequest(response.data.requests);
       }
     } catch (error) {
@@ -50,7 +45,7 @@ export default function Home({ navigation }) {
     }
   };
   useEffect(() => {
-    // getRequest();
+    getRequest();
   }, []);
 
   return (

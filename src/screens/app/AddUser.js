@@ -22,6 +22,7 @@ import axios from 'axios';
 import { BASE_URL } from '../../../config';
 import { useMMKVStorage } from 'react-native-mmkv-storage';
 import storage from '../../utils/hooks/MmkvHook';
+import Toast from 'react-native-toast-message';
 
 export default function AddUser({ navigation }) {
   const [userData, setUserData] = useMMKVStorage('userData', storage);
@@ -35,6 +36,8 @@ export default function AddUser({ navigation }) {
   const [loading, setLoading] = useState(false);
 
   const tabs = ['Send', 'Received'];
+
+  console.log('=========', freindRequest);
 
   useEffect(() => {
     if (searchUser.length > 0) {
@@ -68,12 +71,15 @@ export default function AddUser({ navigation }) {
 
   const handleSendRequest = async receiverId => {
     try {
-      console.log('try working');
-
-      const response = await axios.post(`${BASE_URL}/request/send-request`, {
+      const requestboday = {
         senderId: userData?.id,
         receiverId: receiverId,
-      });
+      };
+
+      const response = await axios.post(
+        `${BASE_URL}/request/send-request`,
+        requestboday,
+      );
       if (response.data.success) {
         console.log('request responce is here', response?.data?.success);
 
@@ -83,10 +89,52 @@ export default function AddUser({ navigation }) {
         });
       }
     } catch (error) {
-      console.log('Error sending friend request:', error);
       Toast.show({
         type: 'error',
-        text1: `${error.message}`,
+        text1: `${error?.response?.data?.message || error.message}`,
+      });
+    }
+  };
+
+  const handleAcceptRequest = async requestId => {
+    try {
+      const response = await axios.patch(`${BASE_URL}/request/accept-request`, {
+        requestId: requestId,
+      });
+      if (response.data.success) {
+        Toast.show({
+          type: 'success',
+          text1: `${response.data.message}`,
+        });
+      }
+    } catch (error) {
+      Toast.show({
+        type: 'error',
+        text1: `${error?.response?.data?.message || error.message}`,
+      });
+    }
+  };
+
+  const handleRejectRequest = async requestId => {
+    try {
+      const response = await axios.patch(`${BASE_URL}/request/reject-request`, {
+        requestId: requestId,
+      });
+      if (response.data.success) {
+        console.log('request responce is here', response?.data);
+        Toast.show({
+          type: 'success',
+          text1: `${response.data.message}`,
+        });
+      }
+    } catch (error) {
+      console.log(
+        'Error sending friend request:',
+        error?.response?.data?.message,
+      );
+      Toast.show({
+        type: 'error',
+        text1: `${error?.response?.data?.message || error.message}`,
       });
     }
   };
@@ -124,6 +172,7 @@ export default function AddUser({ navigation }) {
             onChangeText={setSearchUser}
             placeholder="Search by username"
             placeholderTextColor={theme.lightColor.primary}
+            autoCapitalize="none"
             returnKeyType="done"
             style={styles.textInput}
           />
@@ -143,8 +192,8 @@ export default function AddUser({ navigation }) {
                   </View>
                   <TouchableOpacity
                     onPress={() => {
-                      // handleSendRequest(item._id);
-                      console.log('id is here', item._id);
+                      handleSendRequest(item._id);
+                      // console.log('id is here', item._id);
                     }}
                     style={styles.requestBtn}
                   >
@@ -184,19 +233,36 @@ export default function AddUser({ navigation }) {
                     style={styles.container}
                   >
                     <View>
-                      <Text style={styles.name}>Name: {item?.fullName}</Text>
+                      <Text style={styles.name}>{item?.sender?.fullName}</Text>
                       <Text style={styles.userName}>
-                        UserName: {item?.username}
+                        {item?.sender?.username}
                       </Text>
                     </View>
-                    <TouchableOpacity
-                      onPress={() => {
-                        console.log('sending request to user');
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
                       }}
-                      style={styles.requestBtn}
                     >
-                      <SvgXml width={28} height={28} xml={Xmls.requestIcon} />
-                    </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => {
+                          handleRejectRequest(item._id);
+                        }}
+                        style={styles.rejectBtn}
+                      >
+                        <SvgXml width={28} height={28} xml={Xmls.rejectIcon} />
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        onPress={() => {
+                          handleAcceptRequest(item._id);
+                        }}
+                        style={styles.requestBtn}
+                      >
+                        <SvgXml width={28} height={28} xml={Xmls.requestIcon} />
+                      </TouchableOpacity>
+                    </View>
                   </View>
                 )}
               />
@@ -270,6 +336,12 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(8),
     borderWidth: moderateScale(1),
     borderColor: theme.lightColor.primary,
+  },
+  rejectBtn: {
+    padding: moderateScale(6),
+    borderRadius: moderateScale(8),
+    borderWidth: moderateScale(1),
+    borderColor: '#F74F43',
   },
   buttonGroup: {
     flexDirection: 'row',
