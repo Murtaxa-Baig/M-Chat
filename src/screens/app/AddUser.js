@@ -102,6 +102,7 @@ export default function AddUser({ navigation }) {
         requestId: requestId,
       });
       if (response.data.success) {
+        setFriendRequest(prev => prev.filter(item => item._id !== requestId));
         Toast.show({
           type: 'success',
           text1: `${response.data.message}`,
@@ -121,6 +122,7 @@ export default function AddUser({ navigation }) {
         requestId: requestId,
       });
       if (response.data.success) {
+        setFriendRequest(prev => prev.filter(item => item._id !== requestId));
         console.log('request responce is here', response?.data);
         Toast.show({
           type: 'success',

@@ -13,8 +13,8 @@ export default function AppStack() {
   return (
     <Stack.Navigator
       screenOptions={{
-        gestureEnabled: false,
-        // gestureDirection: 'horizontal',
+        gestureEnabled: true,
+        gestureDirection: 'horizontal',
         headerShown: false,
       }}
       initialRouteName="Home"
