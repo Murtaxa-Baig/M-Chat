@@ -37,8 +37,6 @@ export default function AddUser({ navigation }) {
 
   const tabs = ['Send', 'Received'];
 
-  console.log('=========', freindRequest);
-
   useEffect(() => {
     if (searchUser.length > 0) {
       setLoading(true);

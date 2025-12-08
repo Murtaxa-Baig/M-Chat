@@ -32,8 +32,8 @@ export default function Register({ navigation }) {
   const [password, setPassword] = useState('');
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [loading, setLoading] = useState(false);
-
-  const [profileImage, setProfileImage] = useState(null);
+  const [profileImageUrl, setProfileImageUrl] = useState(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const togglePasswordVisibility = () => {
     setIsPasswordVisible(prev => !prev);
@@ -45,23 +45,75 @@ export default function Register({ navigation }) {
   const handleChoosePhoto = () => {
     const options = {
       mediaType: 'photo',
-      maxWidth: 500,
-      maxHeight: 500,
-      quality: 0.7,
+      maxWidth: 1000,
+      maxHeight: 1000,
+      quality: 0.8,
     };
 
-    launchImageLibrary(options, response => {
+    launchImageLibrary(options, async response => {
       if (response.didCancel) {
         console.log('User cancelled image picker');
       } else if (response.errorCode) {
         console.log('ImagePicker Error: ', response.errorMessage);
+        Toast.show({
+          type: 'error',
+          text1: 'Image Error',
+          text2: 'Could not select image.',
+        });
       } else {
         const asset = response.assets?.[0];
         if (asset) {
-          setProfileImage(asset);
+          await uploadImageToCloudinary(asset.uri); // Upload the image
         }
       }
     });
+  };
+
+  const uploadImageToCloudinary = async imageUri => {
+    setUploadingImage(true);
+    try {
+      const data = new FormData();
+      data.append('file', {
+        uri: imageUri,
+        type: 'image/jpeg', // or get the actual type from the asset
+        name: 'profile.jpg',
+      });
+      data.append('upload_preset', 'mchat_profile_preset'); // Your unsigned upload preset
+      data.append('folder', 'mchat_profiles'); // Optional
+
+      const cloudName = 'duad5syhk'; // Replace with your actual cloud name
+      const uploadUrl = `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`;
+
+      const response = await fetch(uploadUrl, {
+        method: 'POST',
+        body: data,
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      const result = await response.json();
+
+      if (result.secure_url) {
+        setProfileImageUrl(result.secure_url);
+        Toast.show({
+          type: 'success',
+          text1: 'Image Uploaded',
+          text2: 'Profile picture is ready.',
+        });
+      } else {
+        throw new Error(result.error?.message || 'Upload failed');
+      }
+    } catch (error) {
+      console.error('Upload Error:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Upload Failed',
+        text2: error.message || 'Please try another image.',
+      });
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   const handleSignUp = async () => {
@@ -112,6 +164,7 @@ export default function Register({ navigation }) {
         username: username.trim(),
         email: email.trim(),
         password: password.trim(),
+        profileImage: profileImageUrl || null,
       };
       const response = await axios.post(
         `${BASE_URL}/users/register`,
@@ -153,10 +206,14 @@ export default function Register({ navigation }) {
         <TouchableOpacity
           style={styles.photoContainer}
           onPress={handleChoosePhoto}
+          disabled={uploadingImage}
         >
-          {profileImage ? (
+          {uploadingImage ? (
+            <ActivityIndicator size="large" color={theme.lightColor.primary} />
+          ) : profileImageUrl ? (
+            // CHANGE: Show image from Cloudinary URL
             <Image
-              source={{ uri: profileImage.uri }}
+              source={{ uri: profileImageUrl }}
               style={styles.profileImage}
               resizeMode="cover"
             />
@@ -287,6 +344,7 @@ const styles = StyleSheet.create({
   loginButton: {
     marginTop: verticalScale(20),
     backgroundColor: theme.lightColor.primary,
+    height: verticalScale(56),
     paddingVertical: verticalScale(16),
     borderRadius: moderateScale(12),
     alignItems: 'center',

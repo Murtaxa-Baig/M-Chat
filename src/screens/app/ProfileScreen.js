@@ -117,6 +117,8 @@ export default function ProfileScreen({ navigation }) {
     }
   };
 
+  console.log('userData?.profileImage', userData);
+
   return (
     <View style={styles.mainContainer}>
       <Header title="Profile" navigation={navigation} profileIcon={true} />
@@ -126,8 +128,8 @@ export default function ProfileScreen({ navigation }) {
           source={
             profileImage
               ? { uri: profileImage.uri }
-              : userData?.photoURL
-              ? { uri: userData?.photoURL }
+              : userData?.profileImage
+              ? { uri: userData?.profileImage }
               : require('../../assets/images/profile.jpg')
           }
         />
